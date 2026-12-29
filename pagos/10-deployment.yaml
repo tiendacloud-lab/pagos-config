@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 5 # pagos no atiende la señal de apagado
       containers:
         - name: pagos
-          image: pagos:9.9.9
+          image: pagos:0.3.2
           imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
           ports:
             - containerPort: 3000
