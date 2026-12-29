@@ -1,0 +1,6 @@
+# El número en el nombre importa: kubectl aplica los archivos en orden alfabético
+# y los demás necesitan que este namespace ya exista.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pagos

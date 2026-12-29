@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pagos
+  namespace: pagos
+  labels:
+    app: pagos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pagos
+  template:
+    metadata:
+      labels:
+        app: pagos
+    spec:
+      automountServiceAccountToken: false # pagos no habla con la API de Kubernetes
+      containers:
+        - name: pagos
+          image: pagos:0.3.1
+          imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /salud, port: 3000 }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /salud, port: 3000 }
+            initialDelaySeconds: 10
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits: { memory: 192Mi }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000 # la imagen dice «USER node»; Kubernetes necesita el número para comprobarlo
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
