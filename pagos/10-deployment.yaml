@@ -18,7 +18,7 @@ spec:
       automountServiceAccountToken: false # pagos no habla con la API de Kubernetes
       containers:
         - name: pagos
-          image: pagos:0.3.2
+          image: pagos:9.9.9
           imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
           ports:
             - containerPort: 3000
