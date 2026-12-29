@@ -1,0 +1,29 @@
+# Solo si la sincronización falla. En un equipo real, aquí va el mensaje al canal de guardia.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: avisar
+  namespace: pagos
+  annotations:
+    argocd.argoproj.io/hook: SyncFail
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation # queda para leer su registro; se borra antes del siguiente
+spec:
+  backoffLimit: 0 # un solo intento: si falla, queremos saberlo
+  activeDeadlineSeconds: 60
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: avisar
+          image: pagos:0.3.2 # trae Node.js, no hace falta otra imagen
+          imagePullPolicy: IfNotPresent
+          command: ["node", "-e"]
+          args:
+            - |
+              console.log("falló la sincronización de pagos: avisar a la guardia");
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
