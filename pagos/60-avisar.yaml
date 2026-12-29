@@ -1,0 +1,32 @@
+# Solo si la sincronización falla. En un equipo real, aquí va el mensaje al canal de guardia.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: avisar- # Argo CD le agrega el commit, la fase y la hora: cada sincronización, un Job nuevo
+  namespace: pagos
+  annotations:
+    argocd.argoproj.io/hook: SyncFail
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation # solo borra si el nombre se repite: un reintento del mismo commit
+spec:
+  backoffLimit: 0 # un solo intento: si falla, queremos saberlo
+  activeDeadlineSeconds: 60
+  ttlSecondsAfterFinished: 3600 # Kubernetes lo borra una hora después de terminar
+  template:
+    metadata:
+      labels: { app: avisar } # para pedir su registro sin saber el nombre
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: avisar
+          image: pagos:0.3.2 # trae Node.js, no hace falta otra imagen
+          imagePullPolicy: IfNotPresent
+          command: ["node", "-e"]
+          args:
+            - |
+              console.log("falló la sincronización de pagos: avisar a la guardia");
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
