@@ -19,7 +19,7 @@ spec:
           image: pagos:0.3.2 # trae Node.js, no hace falta otra imagen
           imagePullPolicy: IfNotPresent
           env:
-            - { name: MIGRACION, value: "0007" }
+            - { name: MIGRACION, value: "0008" }
           command: ["node", "-e"]
           args:
             - |
