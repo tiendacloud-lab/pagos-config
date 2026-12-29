@@ -1,7 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: horario
-  namespace: pagos
-data:
-  corte: "18:00" # hora de cierre de los cobros del día
