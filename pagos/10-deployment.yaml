@@ -7,6 +7,7 @@ metadata:
     app: pagos
 spec:
   replicas: 2
+  progressDeadlineSeconds: 60 # si en 1 minuto no arranca, Kubernetes lo da por fallido
   selector:
     matchLabels:
       app: pagos
@@ -16,6 +17,7 @@ spec:
         app: pagos
     spec:
       automountServiceAccountToken: false # pagos no habla con la API de Kubernetes
+      terminationGracePeriodSeconds: 5 # pagos no atiende la señal de apagado
       containers:
         - name: pagos
           image: pagos:0.3.2
