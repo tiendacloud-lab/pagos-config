@@ -6,7 +6,7 @@ metadata:
   labels:
     app: pagos
 spec:
-  replicas: 2
+  replicas: 3
   progressDeadlineSeconds: 60 # si en 1 minuto no arranca, Kubernetes lo da por fallido
   selector:
     matchLabels:
