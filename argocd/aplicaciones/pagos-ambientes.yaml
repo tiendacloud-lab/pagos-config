@@ -5,6 +5,9 @@ metadata:
   name: pagos
   namespace: argocd
 spec:
+  syncPolicy:
+    applicationsSync: create-update # crea y actualiza; no borra aplicaciones
+    preserveResourcesOnDeletion: true # si una aplicación se borra, lo desplegado queda
   goTemplate: true
   goTemplateOptions: ["missingkey=error"] # si falta un dato, que falle
   generators:
