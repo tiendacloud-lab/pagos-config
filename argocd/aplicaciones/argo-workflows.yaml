@@ -15,3 +15,5 @@ spec:
     namespace: argo
   syncPolicy:
     automated: { selfHeal: true, prune: true }
+    syncOptions:
+      - ServerSideApply=true # sus CRD no caben en la anotación del apply normal
