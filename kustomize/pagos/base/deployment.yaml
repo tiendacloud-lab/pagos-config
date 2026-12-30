@@ -23,6 +23,9 @@ spec:
           imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
           envFrom:
             - configMapRef: { name: pagos-config } # la dirección del banco
+          env:
+            - name: BANCO_CLAVE # sin esta clave, el pod no arranca: mejor eso que cobrar sin ella
+              valueFrom: { secretKeyRef: { name: pagos-banco, key: BANCO_CLAVE } }
           ports:
             - containerPort: 3000
           readinessProbe:
