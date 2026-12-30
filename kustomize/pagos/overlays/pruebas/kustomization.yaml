@@ -13,7 +13,7 @@ replicas:
 configMapGenerator:
   - name: pagos-config
     literals:
-      - BANCO_URL=https://banco-pruebas.example.com
+      - BANCO_URL=https://banco-simulado.example.com
 generatorOptions:
   disableNameSuffixHash: true # el lab te hace quitar estas dos líneas: fíjate por qué
 patches:
