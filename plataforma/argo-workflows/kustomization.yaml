@@ -1,0 +1,6 @@
+# El instalador oficial, con la versión fija. Lo nuestro va en patches.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - https://github.com/argoproj/argo-workflows/releases/download/v4.1.8/install.yaml

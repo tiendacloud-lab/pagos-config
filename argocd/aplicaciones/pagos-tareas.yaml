@@ -1,0 +1,19 @@
+# El namespace donde corren las tareas de pagos, y sus permisos.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pagos-tareas
+  namespace: argocd
+spec:
+  project: equipo-pagos
+  source:
+    repoURL: https://github.com/tiendacloud-lab/pagos-config
+    targetRevision: main
+    path: tareas/pagos
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pagos-tareas
+  syncPolicy:
+    automated: { selfHeal: true, prune: true }
+    syncOptions:
+      - CreateNamespace=true

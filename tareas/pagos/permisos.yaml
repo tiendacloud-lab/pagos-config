@@ -1,0 +1,36 @@
+# La cuenta con la que corren las tareas. Solo lo que cada workflow necesita para avisar cómo le fue.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tareas
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tareas
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflowtaskresults]
+    verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tareas
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: tareas }
+subjects:
+  - { kind: ServiceAccount, name: tareas }
+---
+# Para entrar a la web de Workflows: ve, pero no toca.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: visor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: visor
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view }
+subjects:
+  - { kind: ServiceAccount, name: visor }

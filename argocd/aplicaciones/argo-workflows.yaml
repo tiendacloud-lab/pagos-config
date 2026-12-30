@@ -1,0 +1,17 @@
+# El controlador y la web de Argo Workflows.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argo-workflows
+  namespace: argocd
+spec:
+  project: plataforma
+  source:
+    repoURL: https://github.com/tiendacloud-lab/pagos-config
+    targetRevision: main
+    path: plataforma/argo-workflows
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argo
+  syncPolicy:
+    automated: { selfHeal: true, prune: true }
