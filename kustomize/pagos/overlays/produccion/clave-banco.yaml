@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: pagos-banco
+  namespace: pagos-pruebas
+spec:
+  encryptedData:
+    BANCO_CLAVE: AgAMdSgm3QfL12Ab+SuHi3VLA41ZFqJcN5Jd6OQv8X9BtHbGmolKezmhDgm8jiGYtJbuPxaxMr+KOEi55lo76srhNUqljQd4RyeSyW/MbTSsp0BPHbeqhmzdslB537xatRP9O1i7/3Rst4fYXSIxWfPln2BrDrlDqZioCeaDKoXqN9pDh6lm2DvkC/29Fh0CNUL/xcNxsxs8QpVzYDECKOmcPDzeBQBPO3CgeGhWPd+krZwiYFZgubEo7A7rzNIWk8ZijargCoZ56amgCfBC9CKR1PkfETGYeaeODYztsljrpUkvWxZCSKXbwZz9nsieZ2r7/2WexUpL/TAIlNiQJjL+IrW78uqZEawl67fBoB31t6hm7Dzwaf4Y4IirGQJmy9Q1Hm8D4My/oIaOYJEhDSuydnZwlgAd1VXsacJDSXgnr4RUi87vceXHksX7w+0jbap4ICH7gsRTUmnd0sE2Opejp2j/7w5ohOuJ6sjhT/oKlaIRD5l4zXmIUdZTksrAtiJLuUaTuyXvybvrZXv2DDQef5uJNGAcnyuiUxa4U9nxk+muTDEgJK3CVIZLtVZ4jYL4tZMp+zScMGElvsFj+a2tRbbpMNW75x/q9tc3CgKxiWFAiclmJu4Q3fpNsWkDxkbr9NiJ0NZRrPZqt31blEiY0KJQo23rxaB2MAp2sSNkKjqeXndrMV4oTF3rExfjSLDcSPonR8+iJZM0LvEEFTEhS5DNiuHo9EA=
+  template:
+    metadata:
+      name: pagos-banco
+      namespace: pagos-pruebas

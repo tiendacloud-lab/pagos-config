@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: pagos-produccion
 resources:
   - ../../base
+  - clave-banco.yaml
 images:
   - name: pagos
     newTag: "0.3.2" # promover es cambiar esta línea
