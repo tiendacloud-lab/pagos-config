@@ -1,0 +1,8 @@
+# Valores de fábrica. Cada ambiente cambia solo lo suyo en values-AMBIENTE.yaml.
+replicaCount: 1
+image:
+  repository: pagos
+  tag: "" # vacío: usa appVersion
+bancoUrl: https://banco-pruebas.example.com
+nodePort: 30081
+claveAlAzar: false # el Lab 2 lo enciende para que veas qué pasa

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pagos
+  labels:
+    app: pagos
+spec:
+  replicas: {{ .Values.replicaCount }}
+  progressDeadlineSeconds: 60 # si en 1 minuto no arranca, Kubernetes lo da por fallido
+  selector:
+    matchLabels:
+      app: pagos
+  template:
+    metadata:
+      annotations:
+        # si cambia la configuración cambia esta línea, y los pods se renuevan
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        app: pagos
+    spec:
+      automountServiceAccountToken: false # pagos no habla con la API de Kubernetes
+      terminationGracePeriodSeconds: 5 # pagos no atiende la señal de apagado
+      containers:
+        - name: pagos
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
+          envFrom:
+            - configMapRef: { name: pagos-config } # la dirección del banco
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /salud, port: 3000 }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /salud, port: 3000 }
+            initialDelaySeconds: 10
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits: { memory: 192Mi }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000 # la imagen dice «USER node»; Kubernetes necesita el número para comprobarlo
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

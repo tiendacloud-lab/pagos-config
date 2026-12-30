@@ -1,0 +1,6 @@
+# Producción
+replicaCount: 3
+image:
+  tag: "0.3.2"
+bancoUrl: https://banco.example.com
+nodePort: 30082 # http://localhost:8082

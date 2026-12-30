@@ -1,0 +1,6 @@
+apiVersion: v2
+name: pagos
+description: API de pagos de TiendaCloud
+type: application
+version: 0.1.0 # la versión del chart
+appVersion: "0.3.2" # la versión de pagos que trae de fábrica
