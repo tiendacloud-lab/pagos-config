@@ -1,0 +1,16 @@
+# Un ambiente más, para una demostración.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pagos-demo
+resources:
+  - ../../base
+images:
+  - name: pagos
+    newTag: "0.3.2"
+replicas:
+  - name: pagos
+    count: 1
+configMapGenerator:
+  - name: pagos-config
+    literals:
+      - BANCO_URL=https://banco-simulado.example.com
