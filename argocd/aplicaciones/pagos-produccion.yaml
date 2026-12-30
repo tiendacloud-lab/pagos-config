@@ -1,0 +1,18 @@
+# Producción: el commit no despliega; alguien pulsa Sync.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pagos-produccion
+  namespace: argocd
+spec:
+  project: equipo-pagos
+  source:
+    repoURL: https://github.com/tiendacloud-lab/pagos-config
+    targetRevision: main
+    path: kustomize/pagos/overlays/produccion # hay un kustomization.yaml: Argo CD usa Kustomize
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pagos-produccion
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

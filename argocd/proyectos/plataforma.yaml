@@ -1,0 +1,17 @@
+# El equipo que cuida el clúster. Puede más, pero solo en estos namespaces y desde estos orígenes.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: plataforma
+  namespace: argocd
+spec:
+  description: Lo que usan todos los equipos
+  sourceRepos:
+    - https://github.com/tiendacloud-lab/pagos-config
+    - https://kubernetes-sigs.github.io/metrics-server/
+    - https://bitnami.github.io/sealed-secrets
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: kube-system }
+    - { server: https://kubernetes.default.svc, namespace: argocd }
+  clusterResourceWhitelist:
+    - { group: "*", kind: "*" }

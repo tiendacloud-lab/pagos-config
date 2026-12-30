@@ -1,0 +1,16 @@
+# El carril del equipo de pagos: de dónde saca, adónde llega y qué puede crear.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: equipo-pagos
+  namespace: argocd
+spec:
+  description: Aplicaciones del equipo de pagos
+  sourceRepos:
+    - https://github.com/tiendacloud-lab/pagos-config
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: "pagos-*" }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace, name: "pagos-*" } # nada más a nivel de clúster
+  namespaceResourceBlacklist:
+    - { group: "", kind: ResourceQuota } # los límites los pone plataforma
