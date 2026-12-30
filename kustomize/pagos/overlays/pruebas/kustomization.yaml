@@ -6,7 +6,7 @@ resources:
   - ../../base
 images:
   - name: pagos
-    newTag: "0.3.1" # promover es cambiar esta línea
+    newTag: "0.3.2" # promover es cambiar esta línea
 replicas:
   - name: pagos
     count: 1
