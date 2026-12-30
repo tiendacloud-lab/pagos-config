@@ -1,12 +1,11 @@
+# Lo que es igual en todos los ambientes. Sin réplicas, sin versión y sin namespace: eso cambia.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: pagos
-  namespace: pagos
   labels:
     app: pagos
 spec:
-  replicas: 2
   progressDeadlineSeconds: 60 # si en 1 minuto no arranca, Kubernetes lo da por fallido
   selector:
     matchLabels:
@@ -20,8 +19,10 @@ spec:
       terminationGracePeriodSeconds: 5 # pagos no atiende la señal de apagado
       containers:
         - name: pagos
-          image: pagos:0.3.2
+          image: pagos # la versión la pone cada ambiente
           imagePullPolicy: IfNotPresent # usa la imagen que cargaste en el nodo
+          envFrom:
+            - configMapRef: { name: pagos-config } # la dirección del banco
           ports:
             - containerPort: 3000
           readinessProbe:

@@ -1,0 +1,22 @@
+# Solo lo que cambia en producción.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pagos-produccion
+resources:
+  - ../../base
+images:
+  - name: pagos
+    newTag: "0.3.1" # promover es cambiar esta línea
+replicas:
+  - name: pagos
+    count: 3
+configMapGenerator:
+  - name: pagos-config
+    literals:
+      - BANCO_URL=https://banco.example.com
+patches:
+  - target: { kind: Service, name: pagos }
+    patch: |
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30082 # http://localhost:8082

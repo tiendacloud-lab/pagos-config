@@ -2,12 +2,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: pagos
-  namespace: pagos
 spec:
-  type: NodePort # el 30081 del nodo sale por el 8081 de tu máquina (ver cluster.yaml)
+  type: NodePort
   selector:
     app: pagos
   ports:
     - port: 80
       targetPort: 3000
-      nodePort: 30081
