@@ -1,0 +1,37 @@
+# Una carpeta en overlays/ = una aplicación.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: pagos
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"] # si falta un dato, que falle
+  generators:
+    - git:
+        repoURL: https://github.com/tiendacloud-lab/pagos-config
+        revision: main
+        requeueAfterSeconds: 60 # de fábrica, 180
+        directories:
+          - path: kustomize/pagos/overlays/*
+  template:
+    metadata:
+      name: "pagos-{{ .path.basename }}"
+    spec:
+      project: equipo-pagos
+      source:
+        repoURL: https://github.com/tiendacloud-lab/pagos-config
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "pagos-{{ .path.basename }}"
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+  templatePatch: |
+    {{- if ne .path.basename "produccion" }}
+    spec:
+      syncPolicy:
+        automated: { selfHeal: true, prune: true }
+    {{- end }}
