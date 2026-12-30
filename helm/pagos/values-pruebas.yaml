@@ -4,3 +4,4 @@ image:
   tag: "0.3.2"
 bancoUrl: https://banco-simulado.example.com
 nodePort: 30081 # http://localhost:8081
+claveAlAzar: true
