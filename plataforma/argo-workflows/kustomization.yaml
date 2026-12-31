@@ -4,3 +4,20 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - https://github.com/argoproj/argo-workflows/releases/download/v4.1.8/install.yaml
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: workflow-controller-configmap
+        namespace: argo
+      data:
+        # Lo que se aplica a todo workflow que no diga otra cosa
+        workflowDefaults: |
+          spec:
+            activeDeadlineSeconds: 3600 # una hora como máximo
+            ttlStrategy:
+              secondsAfterSuccess: 86400 # el que salió bien se borra al día siguiente
+              secondsAfterFailure: 604800 # el que falló, a la semana
+            podGC:
+              strategy: OnPodSuccess # los pods que terminaron bien se van; los que fallaron quedan
