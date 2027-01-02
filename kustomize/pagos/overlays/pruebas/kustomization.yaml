@@ -7,6 +7,7 @@ resources:
   - ../../base
   - clave-banco.yaml
   - servicio-previa.yaml # la puerta de la versión nueva
+  - analisis-cobro.yaml # la prueba que decide
 images:
   - name: pagos
     newTag: "0.4.0" # promover es cambiar esta línea
@@ -31,5 +32,7 @@ patches:
           blueGreen:
             activeService: pagos # la puerta de siempre
             previewService: pagos-previa # aquí se prueba antes
-            autoPromotionEnabled: false # espera a que alguien diga que sí
+            prePromotionAnalysis: # antes de abrir la puerta; si sale bien, promueve solo
+              templates: [{ templateName: cobro-de-prueba }]
+              args: [{ name: servicio, value: pagos-previa }]
             scaleDownDelaySeconds: 600 # la versión anterior se queda 10 minutos más, por si hay que volver

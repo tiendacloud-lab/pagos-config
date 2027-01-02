@@ -1,0 +1,30 @@
+# Cobra tres veces, como lo haría un cliente. Si un cobro falla, la versión no pasa.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: cobro-de-prueba
+spec:
+  args:
+    - name: servicio # a quién se le cobra
+  metrics:
+    - name: cobros
+      provider:
+        job:
+          spec:
+            backoffLimit: 0 # un intento: si falla, falló
+            template:
+              spec:
+                restartPolicy: Never
+                automountServiceAccountToken: false
+                containers:
+                  - name: cobrar
+                    image: alpine:3.22
+                    command: [sh, -ec]
+                    args:
+                      - |
+                        for monto in 1 19.99 4999.50; do
+                          echo "cobro $monto"
+                          wget -q -T 5 -O - --header 'Content-Type: application/json' --post-data "{\"monto\":$monto}" "http://{{args.servicio}}/cobros"
+                          echo
+                        done
+                    resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }
