@@ -14,5 +14,6 @@ spec:
     - { server: https://kubernetes.default.svc, namespace: kube-system }
     - { server: https://kubernetes.default.svc, namespace: argocd }
     - { server: https://kubernetes.default.svc, namespace: argo } # Argo Workflows
+    - { server: https://kubernetes.default.svc, namespace: argo-rollouts } # Argo Rollouts
   clusterResourceWhitelist:
     - { group: "*", kind: "*" }

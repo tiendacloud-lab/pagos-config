@@ -1,0 +1,19 @@
+# El controlador de Argo Rollouts.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argo-rollouts
+  namespace: argocd
+spec:
+  project: plataforma
+  source:
+    repoURL: https://github.com/tiendacloud-lab/pagos-config
+    targetRevision: main
+    path: plataforma/argo-rollouts
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argo-rollouts
+  syncPolicy:
+    automated: { selfHeal: true, prune: true }
+    syncOptions:
+      - ServerSideApply=true # sus CRD no caben en la anotación del apply normal
