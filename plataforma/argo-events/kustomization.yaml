@@ -1,0 +1,21 @@
+# El instalador oficial, con la versión fija. Un solo controlador atiende a todos los namespaces.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - https://github.com/argoproj/argo-events/releases/download/v1.9.14/install.yaml
+patches:
+  - patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: controller-manager
+        namespace: argo-events
+      spec:
+        template:
+          spec:
+            containers:
+              - name: controller-manager
+                imagePullPolicy: IfNotPresent # la versión está fija: no hace falta bajarla en cada arranque
+                env: [{ name: IMAGE_PULL_POLICY, value: IfNotPresent }] # lo mismo para las puertas y los sensores que cree
+                resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 256Mi } }
