@@ -1,0 +1,11 @@
+# La versión nueva atiende aquí antes de atender a los clientes. Solo se entra desde dentro del clúster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pagos-previa
+spec:
+  selector:
+    app: pagos # Rollouts le agrega una línea más, para que apunte a una sola versión
+  ports:
+    - port: 80
+      targetPort: 3000

@@ -6,6 +6,7 @@ configurations: [rollout-nombres.yaml]
 resources:
   - ../../base
   - clave-banco.yaml
+  - servicio-previa.yaml # la puerta de la versión nueva
 images:
   - name: pagos
     newTag: "0.3.2" # promover es cambiar esta línea
@@ -23,4 +24,12 @@ patches:
     patch: |
       - op: add
         path: /spec/replicas
-        value: 1
+        value: 2
+      - op: replace
+        path: /spec/strategy
+        value:
+          blueGreen:
+            activeService: pagos # la puerta de siempre
+            previewService: pagos-previa # aquí se prueba antes
+            autoPromotionEnabled: false # espera a que alguien diga que sí
+            scaleDownDelaySeconds: 600 # la versión anterior se queda 10 minutos más, por si hay que volver
