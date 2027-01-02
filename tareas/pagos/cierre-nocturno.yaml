@@ -1,0 +1,20 @@
+# El cierre, solo, todas las noches a las 23:30 de Ecuador.
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: cierre-nocturno
+spec:
+  schedules: ["30 23 * * *"]
+  timezone: America/Guayaquil # sin esto, la hora es la del controlador: UTC
+  concurrencyPolicy: Forbid # nunca dos cierres a la vez
+  startingDeadlineSeconds: 1800 # si el controlador estaba caído, todavía corre hasta media hora después
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 7
+  suspend: false # escrito a propósito: así Git también manda en esto
+  workflowSpec:
+    workflowTemplateRef:
+      name: cierre
+    arguments:
+      parameters:
+        # el día en Ecuador de la hora programada, no el de UTC
+        - { name: fecha, value: "{{=date(workflow.scheduledTime).In(timezone('America/Guayaquil')).Format('2006-01-02')}}" }
