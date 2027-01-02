@@ -28,8 +28,18 @@ patches:
         path: /spec/strategy
         value:
           canary:
-            steps:
-              - setWeight: 20 # 1 pod de 5
-              - pause: {} # espera a que alguien diga que sí
+            steps: # nadie aprueba: decide el número
+              - setWeight: 20
+              - pause: { duration: 30s } # tiempo para que lleguen cobros
+              - analysis:
+                  templates: [{ templateName: cobros-bien }]
+                  args:
+                    - name: huella
+                      valueFrom: { podTemplateHashValue: Latest } # solo la versión nueva
               - setWeight: 60
-              - pause: { duration: 30s } # sigue solo
+              - pause: { duration: 30s }
+              - analysis:
+                  templates: [{ templateName: cobros-bien }]
+                  args:
+                    - name: huella
+                      valueFrom: { podTemplateHashValue: Latest }
