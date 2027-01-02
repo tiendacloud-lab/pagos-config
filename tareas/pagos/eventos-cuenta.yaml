@@ -1,5 +1,22 @@
-# La cuenta con la que los sensores tocan el clúster.
+# La cuenta con la que los sensores tocan el clúster. Solo puede crear workflows: ni verlos, ni borrarlos, ni leer claves.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: eventos
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eventos
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflows]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eventos
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: eventos }
+subjects:
+  - { kind: ServiceAccount, name: eventos }
