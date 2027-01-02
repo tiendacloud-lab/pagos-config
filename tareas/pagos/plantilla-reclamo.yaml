@@ -1,0 +1,19 @@
+# Lo que se hace con un reclamo. En el trabajo abriría un caso; aquí lo escribe.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: reclamo
+spec:
+  entrypoint: revisar
+  serviceAccountName: tareas
+  activeDeadlineSeconds: 300
+  arguments:
+    parameters:
+      - { name: id, value: sin-id }
+      - { name: monto, value: "0" }
+  templates:
+    - name: revisar
+      container:
+        image: alpine:3.22
+        command: [echo]
+        args: ["revisar el cobro {{workflow.parameters.id}} por {{workflow.parameters.monto}} dólares"]

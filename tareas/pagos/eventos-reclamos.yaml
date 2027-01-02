@@ -1,0 +1,35 @@
+# Por cada reclamo, una revisión.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: reclamos
+spec:
+  template:
+    serviceAccountName: eventos
+    container: { resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 256Mi } } }
+  dependencies:
+    - name: reclamo
+      eventSourceName: avisos
+      eventName: reclamo
+  triggers:
+    - template:
+        name: revisar
+        k8s:
+          operation: create
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: reclamo-
+              spec:
+                workflowTemplateRef: { name: reclamo }
+                arguments:
+                  parameters:
+                    - { name: id, value: sin-id }
+                    - { name: monto, value: "0" }
+          parameters:
+            - src: { dependencyName: reclamo, dataKey: body.id }
+              dest: spec.arguments.parameters.0.value
+            - src: { dependencyName: reclamo, dataKey: body.monto }
+              dest: spec.arguments.parameters.1.value

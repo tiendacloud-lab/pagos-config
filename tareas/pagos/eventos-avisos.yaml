@@ -13,3 +13,7 @@ spec:
       port: "12000"
       endpoint: /cierre
       method: POST
+    reclamo: # otra ruta, en el mismo puerto
+      port: "12000"
+      endpoint: /reclamo
+      method: POST
