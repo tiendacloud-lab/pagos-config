@@ -23,4 +23,13 @@ patches:
     patch: |
       - op: add
         path: /spec/replicas
-        value: 3
+        value: 5
+      - op: replace
+        path: /spec/strategy
+        value:
+          canary:
+            steps:
+              - setWeight: 20 # 1 pod de 5
+              - pause: {} # espera a que alguien diga que sí
+              - setWeight: 60
+              - pause: { duration: 30s } # sigue solo
