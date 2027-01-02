@@ -1,0 +1,44 @@
+# Cuadra el día cuando están las dos cosas: la tienda pidió el cierre y el banco dejó su archivo.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: cuadrar
+spec:
+  template:
+    serviceAccountName: eventos
+    container: { resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 256Mi } } }
+  dependencies:
+    - { name: tienda, eventSourceName: avisos, eventName: cierre }
+    - { name: banco, eventSourceName: banco, eventName: archivo }
+  triggers:
+    - template:
+        name: cuadrar
+        conditions: tienda && banco # con || bastaría una
+        conditionsReset:
+          - byTime: { cron: "0 5 * * *", timezone: America/Guayaquil } # a las 5 se olvida lo que quedó a medias
+        k8s:
+          operation: create
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: cuadrar-
+              spec:
+                entrypoint: cuadrar
+                serviceAccountName: tareas
+                arguments:
+                  parameters:
+                    - { name: fecha, value: sin-fecha }
+                    - { name: archivo, value: sin-archivo }
+                templates:
+                  - name: cuadrar
+                    container:
+                      image: alpine:3.22
+                      command: [echo]
+                      args: ["cuadrar el {{workflow.parameters.fecha}} con {{workflow.parameters.archivo}}"]
+          parameters:
+            - src: { dependencyName: tienda, dataKey: body.fecha }
+              dest: spec.arguments.parameters.0.value
+            - src: { dependencyName: banco, dataKey: notification.0.s3.object.key }
+              dest: spec.arguments.parameters.1.value
