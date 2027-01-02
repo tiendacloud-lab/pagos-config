@@ -21,14 +21,14 @@ spec:
             template: conciliar
           - name: total
             depends: leer
-            templateRef: { name: calculo, template: calcular }
+            templateRef: { name: calculos, template: calcular }
             arguments:
               parameters:
                 - { name: cobros, value: "{{tasks.leer.outputs.result}}" }
                 - { name: formula, value: "{ s += $2 } END { print s }" }
           - name: cuantos
             depends: leer
-            templateRef: { name: calculo, template: calcular }
+            templateRef: { name: calculos, template: calcular }
             arguments:
               parameters:
                 - { name: cobros, value: "{{tasks.leer.outputs.result}}" }
