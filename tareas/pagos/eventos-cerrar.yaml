@@ -30,3 +30,5 @@ spec:
           parameters: # del aviso al workflow
             - src: { dependencyName: pedido, dataKey: body.fecha }
               dest: spec.arguments.parameters.0.value
+      atLeastOnce: true # no suelta el evento hasta que salga bien. Sin esto, retryStrategy no hace nada
+      retryStrategy: { steps: 6, duration: 10s, factor: 2 } # de fábrica, un solo intento
