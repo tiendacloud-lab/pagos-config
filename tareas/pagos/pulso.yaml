@@ -6,7 +6,7 @@ metadata:
 spec:
   schedules: ["* * * * *"]
   timezone: America/Guayaquil
-  concurrencyPolicy: Allow
+  concurrencyPolicy: Forbid
   workflowSpec:
     entrypoint: latir
     serviceAccountName: tareas
