@@ -1,0 +1,75 @@
+# Publica el reporte del día y lista los que ya existen.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: reporte
+spec:
+  entrypoint: principal
+  serviceAccountName: tareas
+  activeDeadlineSeconds: 300
+  artifactGC:
+    strategy: OnWorkflowDeletion # al borrar el workflow se van sus archivos...
+    serviceAccountName: tareas
+  arguments:
+    parameters:
+      - { name: fecha, value: "2027-01-01" }
+  templates:
+    - name: principal
+      dag:
+        tasks:
+          - name: generar
+            template: generar
+          - name: buscar
+            depends: generar
+            template: buscar
+          - name: mostrar
+            depends: buscar
+            template: mostrar
+            withParam: "{{tasks.buscar.outputs.result}}"
+            arguments:
+              parameters:
+                - { name: archivo, value: "{{item}}" }
+
+    - name: generar
+      script:
+        image: alpine:3.22
+        command: [sh]
+        source: |
+          seq 1 1000 | awk '{ print "c-" $1 "," 100 + $1 % 50 }' > /tmp/detalle.csv
+          awk -F, '{ s += $2 } END { print "{{workflow.parameters.fecha}}," NR "," s }' /tmp/detalle.csv > /tmp/reporte.csv
+      outputs:
+        artifacts:
+          - { name: detalle, path: /tmp/detalle.csv }
+          - name: reporte
+            path: /tmp/reporte.csv
+            archive: { none: {} } # tal cual, sin comprimir: lo va a abrir una persona
+            s3: { key: "cierres/{{workflow.parameters.fecha}}.csv" } # un lugar fijo, fácil de encontrar
+            artifactGC: { strategy: Never } # ...menos este
+
+    # Un tipo de plantilla más: data. Lista lo que hay en el almacén y lo filtra, sin escribir un programa
+    - name: buscar
+      data:
+        source:
+          artifactPaths:
+            name: almacen
+            s3:
+              bucket: pagos
+              endpoint: almacen.argo:9000
+              insecure: true
+              accessKeySecret: { name: almacen-clave, key: usuario }
+              secretKeySecret: { name: almacen-clave, key: clave }
+        transformation:
+          - expression: "filter(data, {# startsWith 'cierres/'})"
+
+    - name: mostrar
+      inputs:
+        parameters:
+          - name: archivo
+        artifacts:
+          - name: reporte
+            path: /tmp/reporte.csv
+            s3: { key: "{{inputs.parameters.archivo}}" } # solo la ruta: lo demás sale del repositorio de fábrica
+      script:
+        image: alpine:3.22
+        command: [sh]
+        source: cat /tmp/reporte.csv
