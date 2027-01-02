@@ -1,12 +1,12 @@
-# Lo que es igual en todos los ambientes. Sin réplicas, sin versión y sin namespace: eso cambia.
-apiVersion: apps/v1
-kind: Deployment
+# Lo que es igual en todos los ambientes. Sin réplicas, sin versión, sin namespace y sin estrategia: eso cambia.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: pagos
   labels:
     app: pagos
 spec:
-  progressDeadlineSeconds: 60 # si en 1 minuto no arranca, Kubernetes lo da por fallido
+  progressDeadlineSeconds: 60 # si en 1 minuto no arranca, se marca como fallido
   selector:
     matchLabels:
       app: pagos
@@ -44,3 +44,5 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+  strategy:
+    canary: {} # sin pasos, reemplaza los pods de a poco, como un Deployment

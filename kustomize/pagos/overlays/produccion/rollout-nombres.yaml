@@ -1,0 +1,5 @@
+# Kustomize no conoce los Rollout. Aquí se le dice dónde usan el nombre del ConfigMap, para que le ponga el sufijo.
+nameReference:
+  - kind: ConfigMap
+    fieldSpecs:
+      - { kind: Rollout, path: spec/template/spec/containers/envFrom/configMapRef/name }
