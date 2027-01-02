@@ -1,0 +1,20 @@
+# Lo que necesita la cuenta tareas para borrar los archivos de un workflow.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: limpieza
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflowartifactgctasks]
+    verbs: [list, watch]
+  - apiGroups: [argoproj.io]
+    resources: [workflowartifactgctasks/status]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: limpieza
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: limpieza }
+subjects:
+  - { kind: ServiceAccount, name: tareas }
