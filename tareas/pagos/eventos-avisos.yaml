@@ -17,3 +17,4 @@ spec:
       port: "12000"
       endpoint: /reclamo
       method: POST
+      authSecret: { name: proveedor-token, key: token } # sin esta credencial, 401

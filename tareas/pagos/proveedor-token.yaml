@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: proveedor-token
+  namespace: pagos-tareas
+spec:
+  encryptedData:
+    token: AgCStCFzCEiRpob2YGvYKLEPA+Tv8gniKBjRFcWP4eO3QvlULQQ6xGyqw5i3/YuGHcxeqrz5TiAf+0HdYufT2+7T/kgOWiEkPhQlec91rim3zOsku0KSeLKjsVyP2S6nuPm4L6/Cq8av/nW9Q/9mHNpmP5zopzIpD2RnHJ0g7+9IBbivH2F8suyhumNBbfC0koR5asMVeXY/gJOgx8anggVmSHEGHlgJoM7PJosg7uw7Ywfc3+g+v5ABKVCsyj5ODqoIbol4qddmd8ar/Z7IwTJQGyLe8wP9GjUfUi9xFg8xOjD90leC95UQHQZOQtzkSGQEc0JC6qHz/7zjBGa04BhGMonoNOYOXa/iEFgoq86VhGzHo+RDmNvdjlSj8cnxKRXy14iqDxVNPJTM7v7qoSmohL5cVo+LLz1q2MPZEAPlrsSzNFWksTEEihKnOFRoXIXwY/cq3AFON0uIci88zj8ddTzd/eAiTKjFF6aJ0xIHZ56nuGX4nsovKTOxUCak2WBwhi66UZd/RF+Mj+W9yerl8bxvNCNf9oBKn1VLEnqrbDerMCcC+m/l5+MF7lka3E8pjFwoa6D7tFg1wiMcmi89rGGRthpQj8CTnAWWFRJfOQXDif77wzxQG9+pKGp5u8nbGUlTCiIwM+/CdCC6Fm16bd0FwQL7akBot+ZHZUD+vDjxiYdCQZ1ub+hb2syufNFA99XZT2iBKjKItuKtKgpZ7h5DoidLVbO1gESCQ9sZCVRhaHGdiD8vMspltYuQ8x0=
+  template:
+    metadata:
+      name: proveedor-token
+      namespace: pagos-tareas

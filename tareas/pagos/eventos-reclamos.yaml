@@ -1,4 +1,4 @@
-# Por cada reclamo, una revisión.
+# Una revisión por reclamo, y solo de los que valen la pena.
 apiVersion: argoproj.io/v1alpha1
 kind: Sensor
 metadata:
@@ -11,6 +11,12 @@ spec:
     - name: reclamo
       eventSourceName: avisos
       eventName: reclamo
+      filters:
+        data:
+          - path: body.monto
+            type: number
+            comparator: ">="
+            value: ["500"]
   triggers:
     - template:
         name: revisar
@@ -21,7 +27,7 @@ spec:
               apiVersion: argoproj.io/v1alpha1
               kind: Workflow
               metadata:
-                generateName: reclamo-
+                name: reclamo- # el número del reclamo se agrega abajo: dos avisos iguales dan el mismo nombre
               spec:
                 workflowTemplateRef: { name: reclamo }
                 arguments:
@@ -33,3 +39,6 @@ spec:
               dest: spec.arguments.parameters.0.value
             - src: { dependencyName: reclamo, dataKey: body.monto }
               dest: spec.arguments.parameters.1.value
+            - src: { dependencyName: reclamo, dataKey: body.id }
+              dest: metadata.name
+              operation: append
