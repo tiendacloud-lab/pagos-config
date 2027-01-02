@@ -1,0 +1,22 @@
+# Una tarea de prueba: sale cada minuto y dura 80 segundos. No cabe en su minuto.
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: pulso
+spec:
+  schedules: ["* * * * *"]
+  timezone: America/Guayaquil
+  concurrencyPolicy: Allow
+  workflowSpec:
+    entrypoint: latir
+    serviceAccountName: tareas
+    templates:
+      - name: latir
+        container:
+          image: alpine:3.22
+          command: [sh, -c]
+          args:
+            - |
+              echo "programado: {{workflow.scheduledTime}}"
+              echo "día aquí:   {{=date(workflow.scheduledTime).In(timezone('America/Guayaquil')).Format('2006-01-02')}}"
+              sleep 80
