@@ -14,6 +14,7 @@ spec:
       count: 3
       failureLimit: 1 # una mala se perdona; dos, no
       successCondition: result[0] >= 0.95
+      failureCondition: result[0] < 0.95 # si no es ni lo uno ni lo otro, que decida una persona
       provider:
         prometheus:
           address: "{{args.prometheus}}"
