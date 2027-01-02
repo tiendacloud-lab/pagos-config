@@ -1,0 +1,5 @@
+# La cuenta con la que los sensores tocan el clúster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eventos

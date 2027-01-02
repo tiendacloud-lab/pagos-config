@@ -1,16 +1,32 @@
-# Quién reacciona. Por ahora, solo escribe el evento en su registro.
+# Cuando alguien pide un cierre, lanza el workflow con la fecha que venía en el aviso.
 apiVersion: argoproj.io/v1alpha1
 kind: Sensor
 metadata:
   name: cerrar
 spec:
   template:
+    serviceAccountName: eventos
     container: { resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 256Mi } } }
-  dependencies: # lo que espera
+  dependencies:
     - name: pedido
       eventSourceName: avisos
       eventName: cierre
-  triggers: # lo que hace
+  triggers:
     - template:
-        name: anotar
-        log: {}
+        name: lanzar-cierre
+        k8s: # crea un objeto de Kubernetes; aquí, un Workflow
+          operation: create
+          source:
+            resource:
+              apiVersion: argoproj.io/v1alpha1
+              kind: Workflow
+              metadata:
+                generateName: cierre-pedido-
+              spec:
+                workflowTemplateRef: { name: cierre }
+                arguments:
+                  parameters:
+                    - { name: fecha, value: sin-fecha }
+          parameters: # del aviso al workflow
+            - src: { dependencyName: pedido, dataKey: body.fecha }
+              dest: spec.arguments.parameters.0.value
