@@ -1,0 +1,36 @@
+# Dónde guardan sus archivos los workflows de pagos.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: artifact-repositories # con este nombre, Argo lo encuentra solo
+  annotations:
+    workflows.argoproj.io/default-artifact-repository: pagos-v1
+data:
+  pagos-v1: |
+    archiveLogs: true # también guarda el registro de cada tarea
+    s3:
+      bucket: pagos
+      endpoint: almacen.argo:9000
+      insecure: true # sin TLS: solo porque es un clúster de práctica
+      keyFormat: "{{workflow.name}}/{{pod.name}}"
+      accessKeySecret: { name: almacen-clave, key: usuario }
+      secretKeySecret: { name: almacen-clave, key: clave }
+---
+# Para bajar archivos, el servidor de Argo lee la clave del almacén con TU permiso. Quien puede bajar, puede leer la clave.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: visor-archivos
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [almacen-clave] # esta y ninguna otra
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: visor-archivos
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: visor-archivos }
+subjects:
+  - { kind: ServiceAccount, name: visor }

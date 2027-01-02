@@ -1,0 +1,46 @@
+# Un almacén compatible con S3 para practicar. Es el mismo servidor que usa la guía rápida oficial de Argo Workflows.
+# En el trabajo, aquí va el S3 de tu nube. Solo cambian el endpoint y la clave.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: almacen
+  namespace: argo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: almacen
+  namespace: argo
+  labels: { app: almacen }
+spec:
+  strategy: { type: Recreate } # un solo disco: nunca dos a la vez
+  selector: { matchLabels: { app: almacen } }
+  template:
+    metadata: { labels: { app: almacen } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: silo
+          image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+          command: [silo, server, --console-address, ":9001", /data]
+          env:
+            - { name: MINIO_ROOT_USER, valueFrom: { secretKeyRef: { name: almacen-clave, key: usuario } } }
+            - { name: MINIO_ROOT_PASSWORD, valueFrom: { secretKeyRef: { name: almacen-clave, key: clave } } }
+          lifecycle: { postStart: { exec: { command: [mkdir, -p, /data/pagos] } } } # el bucket
+          ports: [{ containerPort: 9000, name: s3 }]
+          readinessProbe: { httpGet: { path: /minio/health/ready, port: 9000 }, periodSeconds: 5 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 512Mi } }
+          volumeMounts: [{ name: datos, mountPath: /data }]
+      volumes: [{ name: datos, persistentVolumeClaim: { claimName: almacen } }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: almacen
+  namespace: argo
+spec:
+  selector: { app: almacen }
+  ports: [{ port: 9000, name: s3 }]
