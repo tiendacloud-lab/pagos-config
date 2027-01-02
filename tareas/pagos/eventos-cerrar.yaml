@@ -1,0 +1,16 @@
+# Quién reacciona. Por ahora, solo escribe el evento en su registro.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: cerrar
+spec:
+  template:
+    container: { resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 256Mi } } }
+  dependencies: # lo que espera
+    - name: pedido
+      eventSourceName: avisos
+      eventName: cierre
+  triggers: # lo que hace
+    - template:
+        name: anotar
+        log: {}
