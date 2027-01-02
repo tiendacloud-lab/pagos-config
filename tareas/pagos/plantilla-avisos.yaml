@@ -1,0 +1,15 @@
+# Un aviso con el mismo formato para todos los equipos: sirve en cualquier namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: ClusterWorkflowTemplate
+metadata:
+  name: avisos
+spec:
+  templates:
+    - name: avisar
+      inputs:
+        parameters:
+          - name: texto
+      container:
+        image: alpine:3.22
+        command: [echo]
+        args: ["AVISO de {{workflow.name}}: {{inputs.parameters.texto}}"]

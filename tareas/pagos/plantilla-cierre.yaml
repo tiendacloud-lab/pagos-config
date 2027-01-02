@@ -1,0 +1,92 @@
+# El cierre de pagos, guardado en el clúster. Se envía con argo submit --from workflowtemplate/cierre
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: cierre
+spec:
+  entrypoint: cierre
+  serviceAccountName: tareas
+  arguments:
+    parameters:
+      - { name: fecha, value: "2026-12-31" }
+      - { name: limite, value: "2000" } # si el total lo pasa, alguien aprueba
+      - { name: banco, value: arriba } # «caido» para ver qué pasa si no responde
+  templates:
+    - name: cierre
+      dag:
+        tasks:
+          - name: leer
+            template: leer-cobros
+          - name: conciliar # no espera a nadie: arranca junto con leer
+            template: conciliar
+          - name: total
+            depends: leer
+            templateRef: { name: calculos, template: calcular }
+            arguments:
+              parameters:
+                - { name: cobros, value: "{{tasks.leer.outputs.result}}" }
+                - { name: formula, value: "{ s += $2 } END { print s }" }
+          - name: cuantos
+            depends: leer
+            templateRef: { name: calculos, template: calcular }
+            arguments:
+              parameters:
+                - { name: cobros, value: "{{tasks.leer.outputs.result}}" }
+                - { name: formula, value: "END { print NR }" }
+          - name: aprobar
+            depends: total
+            template: esperar-aprobacion
+            when: "{{tasks.total.outputs.result}} > {{workflow.parameters.limite}}"
+          - name: guardar
+            depends: aprobar && cuantos # aprobada o saltada, las dos valen
+            template: guardar-cierre
+            arguments:
+              parameters:
+                - { name: total, value: "{{tasks.total.outputs.result}}" }
+                - { name: cuantos, value: "{{tasks.cuantos.outputs.result}}" }
+          - name: pendiente
+            depends: conciliar.Failed # solo si el banco no respondió
+            templateRef: { name: avisos, template: avisar, clusterScope: true }
+            arguments:
+              parameters:
+                - { name: texto, value: "conciliación pendiente del {{workflow.parameters.fecha}}" }
+
+    - name: leer-cobros
+      script:
+        image: alpine:3.22
+        command: [sh]
+        source: |
+          echo "c-101 250"
+          echo "c-102 700"
+          echo "c-103 330"
+
+    # Le pregunta al banco si tiene los mismos cobros. Tarda, y a veces no responde
+    - name: conciliar
+      script:
+        image: alpine:3.22
+        command: [sh]
+        env:
+          - { name: BANCO, value: "{{workflow.parameters.banco}}" }
+        source: |
+          [ "$BANCO" = arriba ] || { echo "el banco no responde"; exit 1; }
+          sleep 25
+          echo "conciliado"
+
+    - name: esperar-aprobacion
+      suspend: {}
+
+    - name: guardar-cierre
+      inputs:
+        parameters:
+          - name: total
+          - name: cuantos
+      resource:
+        action: apply
+        manifest: |
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cierre-{{workflow.parameters.fecha}}
+          data:
+            total: "{{inputs.parameters.total}}"
+            cobros: "{{inputs.parameters.cuantos}}"

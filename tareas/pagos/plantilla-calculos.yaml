@@ -1,0 +1,19 @@
+# Cuentas que usan varios procesos de pagos. No tiene entrypoint: sus piezas se llaman desde otros.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: calculos
+spec:
+  templates:
+    - name: calcular
+      inputs:
+        parameters:
+          - name: cobros
+          - name: formula
+      container:
+        image: alpine:3.22
+        command: [sh, -c]
+        args: ["echo \"$COBROS\" | awk \"$FORMULA\""]
+        env:
+          - { name: COBROS, value: "{{inputs.parameters.cobros}}" }
+          - { name: FORMULA, value: "{{inputs.parameters.formula}}" }
