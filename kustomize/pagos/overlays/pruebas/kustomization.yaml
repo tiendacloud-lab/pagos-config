@@ -10,7 +10,7 @@ resources:
   - analisis-cobro.yaml # la prueba que decide
 images:
   - name: pagos
-    newTag: "0.4.0" # promover es cambiar esta línea
+    newTag: "0.5.1" # promover es cambiar esta línea
 configMapGenerator:
   - name: pagos-config
     literals:
