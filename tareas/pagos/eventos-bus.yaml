@@ -1,0 +1,13 @@
+# El cartero: guarda cada evento hasta que alguien lo recoge. Uno por namespace, y se llama default.
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata:
+  name: default
+spec:
+  jetstream:
+    version: 2.14.4 # fija: «latest» cambia cuando se actualiza el controlador
+    replicas: 1 # en producción, 3
+    streamConfig: |
+      replicas: 1
+    persistence: { volumeSize: 1Gi } # si el pod se reinicia, los eventos siguen ahí
+    containerTemplate: { resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 256Mi } } }
