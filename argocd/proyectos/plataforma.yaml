@@ -15,5 +15,6 @@ spec:
     - { server: https://kubernetes.default.svc, namespace: argocd }
     - { server: https://kubernetes.default.svc, namespace: argo } # Argo Workflows
     - { server: https://kubernetes.default.svc, namespace: argo-rollouts } # Argo Rollouts
+    - { server: https://kubernetes.default.svc, namespace: monitoreo } # Prometheus
   clusterResourceWhitelist:
     - { group: "*", kind: "*" }

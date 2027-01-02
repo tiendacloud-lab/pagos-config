@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
   - rollout.yaml
   - service.yaml
+  - analisis-metricas.yaml
+  - clientes.yaml

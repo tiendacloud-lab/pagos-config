@@ -1,0 +1,23 @@
+# ¿Qué parte de los cobros sale bien? Le pregunta a Prometheus tres veces, cada 10 segundos.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: cobros-bien
+spec:
+  args:
+    - name: huella # de qué versión
+    - name: prometheus
+      value: http://prometheus.monitoreo.svc:9090
+  metrics:
+    - name: cobros-bien
+      interval: 10s
+      count: 3
+      failureLimit: 1 # una mala se perdona; dos, no
+      successCondition: result[0] >= 0.95
+      provider:
+        prometheus:
+          address: "{{args.prometheus}}"
+          query: |
+            sum(rate(pagos_cobros_total{huella="{{args.huella}}", resultado="ok"}[30s]))
+            /
+            sum(rate(pagos_cobros_total{huella="{{args.huella}}"}[30s]))

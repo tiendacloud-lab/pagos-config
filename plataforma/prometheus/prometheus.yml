@@ -1,0 +1,13 @@
+# Le pregunta a cada pod de pagos, cada 5 segundos, cuántos cobros lleva.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: pagos
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces: { names: [pagos-pruebas, pagos-produccion] }
+    relabel_configs:
+      - { source_labels: [__meta_kubernetes_pod_label_app], regex: pagos, action: keep }
+      - { source_labels: [__meta_kubernetes_namespace], target_label: ambiente }
+      - { source_labels: [__meta_kubernetes_pod_label_rollouts_pod_template_hash], target_label: huella } # qué versión es
+      - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }

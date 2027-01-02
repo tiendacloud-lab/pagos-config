@@ -1,0 +1,24 @@
+# Clientes de mentira: cobran unas diez veces por segundo, para que haya algo que medir. No van en un ambiente de verdad.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clientes
+  labels: { app: clientes }
+spec:
+  selector: { matchLabels: { app: clientes } }
+  template:
+    metadata: { labels: { app: clientes } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: cobrar
+          image: alpine:3.22
+          command: [sh, -c]
+          args:
+            - |
+              while true; do
+                wget -q -T 2 -O /dev/null --header 'Content-Type: application/json' --post-data '{"monto":19.99}' http://pagos/cobros 2>/dev/null
+                sleep 0.1
+              done
+          resources: { requests: { cpu: 25m, memory: 16Mi }, limits: { memory: 64Mi } }

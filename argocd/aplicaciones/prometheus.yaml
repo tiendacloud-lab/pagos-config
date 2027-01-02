@@ -1,0 +1,17 @@
+# Las métricas del clúster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus
+  namespace: argocd
+spec:
+  project: plataforma
+  source:
+    repoURL: https://github.com/tiendacloud-lab/pagos-config
+    targetRevision: main
+    path: plataforma/prometheus
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoreo
+  syncPolicy:
+    automated: { selfHeal: true, prune: true }
