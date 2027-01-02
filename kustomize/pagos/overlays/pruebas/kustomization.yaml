@@ -9,7 +9,7 @@ resources:
   - servicio-previa.yaml # la puerta de la versión nueva
 images:
   - name: pagos
-    newTag: "0.3.2" # promover es cambiar esta línea
+    newTag: "0.4.1" # promover es cambiar esta línea
 configMapGenerator:
   - name: pagos-config
     literals:
