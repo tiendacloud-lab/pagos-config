@@ -1,0 +1,17 @@
+# Avisa cuando el banco deja un archivo. Escucha al almacén, no pregunta cada tanto.
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: banco
+spec:
+  template:
+    container: { resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } } }
+  minio: # para un almacén compatible con MinIO. Con S3 de AWS se usa sns o sqs
+    archivo:
+      bucket: { name: pagos }
+      endpoint: almacen.argo:9000
+      insecure: true # sin TLS: solo porque es un clúster de práctica
+      events: ["s3:ObjectCreated:Put"]
+      filter: { prefix: banco/, suffix: .csv } # solo lo del banco: los workflows también escriben en este bucket
+      accessKey: { name: almacen-clave, key: usuario }
+      secretKey: { name: almacen-clave, key: clave }

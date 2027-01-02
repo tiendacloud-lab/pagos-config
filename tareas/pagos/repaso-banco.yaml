@@ -1,0 +1,55 @@
+# La red de seguridad: cada mañana mira qué archivos hay y concilia todos otra vez. Sumar dos veces no hace daño.
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: repaso-banco
+spec:
+  schedules: ["0 6 * * *"]
+  timezone: America/Guayaquil
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  suspend: false
+  workflowSpec:
+    entrypoint: repasar
+    serviceAccountName: tareas
+    activeDeadlineSeconds: 600
+    templates:
+      - name: repasar
+        dag:
+          tasks:
+            - name: buscar
+              template: buscar
+            - name: conciliar
+              depends: buscar
+              template: conciliar
+              withParam: "{{tasks.buscar.outputs.result}}"
+              arguments:
+                parameters:
+                  - { name: archivo, value: "{{item}}" }
+      - name: buscar
+        data:
+          source:
+            artifactPaths:
+              name: almacen
+              s3:
+                bucket: pagos
+                endpoint: almacen.argo:9000
+                insecure: true
+                accessKeySecret: { name: almacen-clave, key: usuario }
+                secretKeySecret: { name: almacen-clave, key: clave }
+          transformation:
+            - expression: "filter(data, {# startsWith 'banco/'})"
+      - name: conciliar
+        inputs:
+          parameters: [{ name: archivo }]
+          artifacts:
+            - name: cobros
+              path: /tmp/cobros.csv
+              s3: { key: "{{inputs.parameters.archivo}}" }
+        script:
+          image: alpine:3.22
+          command: [sh]
+          source: |
+            awk -F, '{ s += $2 } END { print "{{inputs.parameters.archivo}}: " NR " cobros, " s " dólares" }' /tmp/cobros.csv

@@ -1,0 +1,24 @@
+# Lee el archivo que dejó el banco y lo suma.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: conciliar
+spec:
+  entrypoint: conciliar
+  serviceAccountName: tareas
+  activeDeadlineSeconds: 300
+  arguments:
+    parameters:
+      - { name: archivo, value: banco/2027-01-02.csv }
+  templates:
+    - name: conciliar
+      inputs:
+        artifacts:
+          - name: cobros
+            path: /tmp/cobros.csv
+            s3: { key: "{{workflow.parameters.archivo}}" }
+      script:
+        image: alpine:3.22
+        command: [sh]
+        source: |
+          awk -F, '{ s += $2 } END { print "{{workflow.parameters.archivo}}: " NR " cobros, " s " dólares" }' /tmp/cobros.csv
